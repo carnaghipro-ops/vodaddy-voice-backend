@@ -17,8 +17,19 @@ const { v4: uuidv4 } = require('uuid');
 const app = express();
 app.use(express.json({ limit: '1mb' }));
 
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*';
-app.use(cors({ origin: ALLOWED_ORIGIN }));
+// ALLOWED_ORIGIN can be a comma-separated list — Wix serves the widget's
+// iframe from its own storage domain (e.g. https://www-thevodaddy-com.filesusr.com),
+// which is different from your main site domain, so both need to be allowed.
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGIN || '*')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: ALLOWED_ORIGINS.includes('*') ? '*' : ALLOWED_ORIGINS,
+  })
+);
 
 const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
 const ELEVENLABS_VOICE_ID = process.env.ELEVENLABS_VOICE_ID;
